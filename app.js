@@ -1,17 +1,26 @@
 const express = require('express');
 const path = require('path');
+const fs = require('fs');
 
-const app = express();   // <-- THIS MUST COME BEFORE app.use()
+const app = express();
 
-// Serve images from the uploads/images folder
-app.use('/uploads/images', express.static(path.join(__dirname, 'uploads', 'images')));
+app.use('/uploads/images', express.static(path.join('uploads', 'images')));
 
-// Example route
 app.get('/', (req, res) => {
   res.send('Server is running!');
 });
 
-// Start server
+app.use((error, req, res, next) => {
+  if (req.file) {
+    fs.unlink(req.file.path, err => {});
+  }
+  if (res.headersSent) {
+    return next(error);
+  }
+  res.status(error.status || 500);
+  res.json({ message: error.message || 'An unknown error occurred!' });
+});
+
 app.listen(3000, () => {
   console.log('Server running on http://localhost:3000');
 });
